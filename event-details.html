@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Details - Eventify</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Remix Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/event-details.css">
+    
+    <!-- Mock Data -->
+    <script src="mock_data/events.js"></script>
+</head>
+<body>
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- JS Includes (Sections) -->
+    <div id="navbar-placeholder"></div><script src="components/navbar.js"></script>
+
+    <main class="event-details-page">
+        <!-- Error State (Hidden by default) -->
+        <div id="error-state" class="container text-center" style="display: none; padding: 10rem 0;">
+            <i class="ri-error-warning-line" style="font-size: 5rem; color: var(--error);"></i>
+            <h1 style="margin-bottom: 1rem;">Event Not Found</h1>
+            <p style="margin-bottom: 2rem; color: var(--text-muted);">The event you are looking for does not exist or has been removed.</p>
+            <a href="index.html" class="btn btn-primary">Back to Home</a>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading-state" class="container text-center" style="padding: 10rem 0;">
+            <div class="loading-spinner"></div>
+            <p>Loading Event Details...</p>
+        </div>
+
+        <!-- Main Content (Hidden by default) -->
+        <div id="event-content" style="display: none;">
+            <!-- Hero Banner -->
+            <div class="details-hero">
+                <img id="detail-image" src="" alt="Event Banner" class="details-hero-img">
+                <div class="details-hero-overlay">
+                    <div class="container">
+                        <span id="detail-category" class="badge bg-primary">Category</span>
+                        <h1 id="detail-title" class="details-title">Event Title</h1>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container details-container">
+                <div class="details-main">
+                    <div class="details-section">
+                        <h2>About This Event</h2>
+                        <p id="detail-desc" class="details-desc">Event description goes here.</p>
+                    </div>
+
+                    <div class="details-section">
+                        <h2>Event Highlights</h2>
+                        <ul class="highlights-list">
+                            <li><i class="ri-check-line text-primary"></i> Premium experience</li>
+                            <li><i class="ri-check-line text-primary"></i> Easy digital check-in</li>
+                            <li><i class="ri-check-line text-primary"></i> Amazing networking opportunities</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="details-sidebar">
+                    <div class="booking-card">
+                        <div class="booking-price">
+                            <span>Ticket Price</span>
+                            <h2 id="detail-price">৳0</h2>
+                        </div>
+
+                        <div class="booking-meta-grid">
+                            <div class="booking-meta">
+                                <i class="ri-calendar-2-line"></i>
+                                <div>
+                                    <h5>Date</h5>
+                                    <p id="detail-date">Date</p>
+                                </div>
+                            </div>
+                            <div class="booking-meta">
+                                <i class="ri-time-line"></i>
+                                <div>
+                                    <h5>Time</h5>
+                                    <p id="detail-time">Time</p>
+                                </div>
+                            </div>
+                            <div class="booking-meta">
+                                <i class="ri-map-pin-line"></i>
+                                <div>
+                                    <h5>Location</h5>
+                                    <p id="detail-location">Location</p>
+                                </div>
+                            </div>
+                            <div class="booking-meta">
+                                <i class="ri-ticket-line"></i>
+                                <div>
+                                    <h5>Availability</h5>
+                                    <p id="detail-seats">0 Left</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="detail-book-btn" class="btn btn-primary btn-block">Book Tickets Now</button>
+                        <p class="text-center text-muted mt-3" style="font-size: 0.875rem;">Secure checkout powered by Eventify</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div><script src="components/footer.js"></script>
+
+    <!-- Script for Event Details -->
+    <script src="js/event-details.js" defer></script>
+</body>
+</html>

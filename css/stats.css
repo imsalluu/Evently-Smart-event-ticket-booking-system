@@ -1,0 +1,35 @@
+.stats-section {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: var(--white);
+    padding: 4rem 0;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    text-align: center;
+    gap: 2rem;
+}
+
+.stat-item {
+    padding: 1rem;
+}
+
+.stat-item h2 {
+    display: inline-block;
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.stat-plus, .stat-slash {
+    font-size: 2rem;
+    font-weight: 700;
+    vertical-align: super;
+}
+
+.stat-item p {
+    font-size: 1.125rem;
+    opacity: 0.8;
+    margin-top: 0.5rem;
+}
