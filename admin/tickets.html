@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tickets - Eventify Admin</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <!-- QRCode Generator CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    
+    <style>
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;
+            z-index: 1000; opacity: 0; visibility: hidden; transition: var(--transition);
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-card { background: var(--bg-card); width: 100%; max-width: 600px; border-radius: var(--radius-lg); overflow: hidden; transform: scale(0.95); transition: var(--transition); }
+        .modal-overlay.active .modal-card { transform: scale(1); }
+        .modal-header { padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        
+        /* Digital Ticket Print Styles */
+        .digital-ticket {
+            padding: 2rem;
+            display: flex;
+            gap: 2rem;
+            background-color: var(--bg-main);
+            border-radius: var(--radius-md);
+            margin: 1.5rem;
+            border: 2px dashed var(--border);
+        }
+        .ticket-left { flex: 1; border-right: 2px dashed var(--border); padding-right: 2rem; }
+        .ticket-right { width: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        
+        @media print {
+            body * { visibility: hidden; }
+            #digital-ticket-container, #digital-ticket-container * { visibility: visible; }
+            #digital-ticket-container { position: absolute; left: 0; top: 0; width: 100%; margin: 0; border: none; }
+            .modal-header, .modal-footer { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div id="admin-layout" class="admin-layout"></div>
+    
+    <div class="modal-overlay" id="ticket-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" style="font-weight:600;">Digital Ticket</h3>
+                <i class="ri-close-line modal-close" style="cursor:pointer; font-size:1.5rem;" onclick="closeTicketModal()"></i>
+            </div>
+            <div id="digital-ticket-container">
+                <div class="digital-ticket">
+                    <div class="ticket-left">
+                        <h2 style="color:var(--primary); margin-bottom:1rem; font-weight:800;">Eventify</h2>
+                        <h3 id="t-event-name" style="font-size:1.25rem; margin-bottom:0.5rem; color:var(--dark);">Event Name</h3>
+                        <p style="color:var(--text-muted); font-size:0.875rem; margin-bottom:1.5rem;"><i class="ri-calendar-line"></i> <span id="t-date-time">Date & Time</span></p>
+                        
+                        <div style="display:flex; justify-content:space-between; margin-bottom:1rem; font-size:0.875rem;">
+                            <div>
+                                <span style="color:var(--text-muted); display:block; font-size:0.75rem;">Name</span>
+                                <strong id="t-user-name">User Name</strong>
+                            </div>
+                            <div>
+                                <span style="color:var(--text-muted); display:block; font-size:0.75rem;">Ticket Type</span>
+                                <strong id="t-type">Regular</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ticket-right">
+                        <div id="t-qrcode" style="margin-bottom:1rem;"></div>
+                        <span style="font-family:monospace; font-size:0.75rem; color:var(--text-muted);" id="t-id">EVT-10001</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="padding:1.5rem; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:1rem;">
+                <button class="btn btn-outline" onclick="closeTicketModal()">Close</button>
+                <button class="btn btn-primary" onclick="window.print()"><i class="ri-printer-line"></i> Print Ticket</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/admin-data.js"></script>
+    <script src="js/admin-auth.js"></script>
+    <script src="js/admin-layout.js"></script>
+    <script src="js/tickets.js"></script>
+</body>
+</html>

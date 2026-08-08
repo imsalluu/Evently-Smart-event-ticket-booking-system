@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users - Eventify Admin</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div id="admin-layout" class="admin-layout"></div>
+
+    <script src="js/admin-data.js"></script>
+    <script src="js/admin-auth.js"></script>
+    <script src="js/admin-layout.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeAdminLayout();
+            
+            const content = document.getElementById('admin-content');
+            if(!content) return;
+            
+            content.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.5rem;">
+                    <div class="header-search" style="background-color: var(--bg-card); border: 1px solid var(--border);">
+                        <i class="ri-search-line"></i>
+                        <input type="text" id="search-users" placeholder="Search users...">
+                    </div>
+                    <select id="filter-status" class="form-control" style="width: auto;">
+                        <option value="">All Statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Blocked">Blocked</option>
+                    </select>
+                </div>
+                
+                <div class="admin-table-container">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Contact</th>
+                                    <th>Joined Date</th>
+                                    <th>Bookings</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            renderUsersTable();
+            document.getElementById('search-users').addEventListener('input', renderUsersTable);
+            document.getElementById('filter-status').addEventListener('change', renderUsersTable);
+        });
+        
+        function renderUsersTable() {
+            const tbody = document.getElementById('users-table-body');
+            let users = safeGet(STORAGE_KEYS.USERS);
+            
+            const search = document.getElementById('search-users').value.toLowerCase();
+            const status = document.getElementById('filter-status').value;
+            
+            users = users.filter(u => {
+                const matchSearch = u.name.toLowerCase().includes(search) || u.email.toLowerCase().includes(search) || u.phone.includes(search);
+                const matchStatus = status ? u.status === status : true;
+                return matchSearch && matchStatus;
+            });
+            
+            if(users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No users found.</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap: 1rem;">
+                            <img src="${u.avatar || 'https://i.pravatar.cc/150'}" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+                            <div style="font-weight:600; color:var(--dark);">${u.name}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div>${u.email}</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">${u.phone}</div>
+                    </td>
+                    <td>${formatDate(u.joinedDate)}</td>
+                    <td style="font-weight:600;">${u.totalBookings}</td>
+                    <td><span class="badge ${u.status === 'Active' ? 'active' : 'blocked'}">${u.status}</span></td>
+                    <td>
+                        <button class="btn btn-outline" style="padding:0.25rem 0.75rem; font-size:0.75rem;" onclick="toggleUserStatus(${u.id}, '${u.status}')">
+                            ${u.status === 'Active' ? '<i class="ri-forbid-line"></i> Block' : '<i class="ri-check-line"></i> Unblock'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        window.toggleUserStatus = function(id, currentStatus) {
+            let users = safeGet(STORAGE_KEYS.USERS);
+            const index = users.findIndex(u => u.id === id);
+            
+            if(index !== -1) {
+                const newStatus = currentStatus === 'Active' ? 'Blocked' : 'Active';
+                
+                if (newStatus === 'Blocked' && !confirm('Are you sure you want to block this user? They will not be able to book tickets.')) {
+                    return;
+                }
+                
+                users[index].status = newStatus;
+                safeSet(STORAGE_KEYS.USERS, users);
+                showToast(`User ${newStatus.toLowerCase()} successfully`);
+                renderUsersTable();
+            }
+        }
+    </script>
+</body>
+</html>

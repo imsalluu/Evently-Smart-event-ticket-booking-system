@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Eventify Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div id="admin-layout" class="admin-layout"></div>
+
+    <script src="js/admin-data.js"></script>
+    <script src="js/admin-auth.js"></script>
+    <script src="js/admin-layout.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeAdminLayout();
+            const content = document.getElementById('admin-content');
+            if(!content) return;
+            
+            content.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2rem;">
+                    <h3 style="color: var(--dark);">Reports & Analytics</h3>
+                    <div style="display:flex; gap: 1rem;">
+                        <button class="btn btn-outline" onclick="window.print()"><i class="ri-printer-line"></i> Print Report</button>
+                        <button class="btn btn-primary" onclick="exportToCSV()"><i class="ri-download-2-line"></i> Export CSV</button>
+                    </div>
+                </div>
+                
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <p>Total Revenue (Paid)</p>
+                            <h3 id="r-revenue" style="color:var(--success);">৳0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <p>Total Tickets Sold</p>
+                            <h3 id="r-tickets">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <p>Average Booking Value</p>
+                            <h3 id="r-avg">৳0</h3>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="admin-table-container mt-4">
+                    <div class="table-header">
+                        <h3 class="chart-title">Data Overview for Export</h3>
+                    </div>
+                    <div class="table-responsive" style="max-height: 400px; overflow-y:auto;">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Event ID</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="r-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            loadReports();
+        });
+        
+        function loadReports() {
+            const bookings = safeGet(STORAGE_KEYS.BOOKINGS);
+            const paid = bookings.filter(b => b.paymentStatus === 'Paid');
+            
+            const revenue = paid.reduce((sum, b) => sum + b.amount, 0);
+            const tickets = paid.reduce((sum, b) => sum + b.quantity, 0);
+            const avg = paid.length > 0 ? revenue / paid.length : 0;
+            
+            document.getElementById('r-revenue').textContent = formatCurrency(revenue);
+            document.getElementById('r-tickets').textContent = tickets.toLocaleString();
+            document.getElementById('r-avg').textContent = formatCurrency(avg);
+            
+            const tbody = document.getElementById('r-body');
+            tbody.innerHTML = bookings.map(b => `
+                <tr>
+                    <td>${b.id}</td>
+                    <td>${b.eventId}</td>
+                    <td>${b.bookingDate.split('T')[0]}</td>
+                    <td>${b.amount}</td>
+                    <td>${b.paymentStatus}</td>
+                </tr>
+            `).join('');
+        }
+        
+        window.exportToCSV = function() {
+            const bookings = safeGet(STORAGE_KEYS.BOOKINGS);
+            
+            // Create CSV string
+            let csv = "BookingID,UserID,EventID,Date,Quantity,Amount,PaymentStatus,BookingStatus\\n";
+            
+            bookings.forEach(b => {
+                csv += `${b.id},${b.userId},${b.eventId},${b.bookingDate.split('T')[0]},${b.quantity},${b.amount},${b.paymentStatus},${b.bookingStatus}\\n`;
+            });
+            
+            // Download mechanism
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute("href", url);
+            link.setAttribute("download", "eventify_bookings_report.csv");
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast('CSV Exported Successfully');
+        }
+    </script>
+</body>
+</html>

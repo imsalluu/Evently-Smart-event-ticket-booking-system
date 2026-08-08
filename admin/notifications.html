@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Eventify Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .layout-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; }
+        @media (max-width: 1024px) { .layout-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div id="admin-layout" class="admin-layout"></div>
+
+    <script src="js/admin-data.js"></script>
+    <script src="js/admin-auth.js"></script>
+    <script src="js/admin-layout.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeAdminLayout();
+            const content = document.getElementById('admin-content');
+            if(!content) return;
+            
+            content.innerHTML = `
+                <div class="layout-grid">
+                    <div>
+                        <div class="admin-table-container" style="padding: 1.5rem;">
+                            <h3 style="margin-bottom: 1.5rem; color: var(--dark);">Create Notification</h3>
+                            <form id="notif-form">
+                                <div class="form-group">
+                                    <label class="form-label">Title *</label>
+                                    <input type="text" id="n-title" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Type *</label>
+                                    <select id="n-type" class="form-control" required>
+                                        <option value="System">System</option>
+                                        <option value="Event">Event</option>
+                                        <option value="Booking">Booking</option>
+                                        <option value="General">General</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Message *</label>
+                                    <textarea id="n-message" class="form-control" rows="4" required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Send Notification</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="admin-table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Message</th>
+                                        <th>Type</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="notif-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            renderNotifications();
+            document.getElementById('notif-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                let notifs = safeGet(STORAGE_KEYS.NOTIFICATIONS);
+                notifs.push({
+                    id: generateId(),
+                    title: document.getElementById('n-title').value,
+                    message: document.getElementById('n-message').value,
+                    type: document.getElementById('n-type').value,
+                    audience: "All Users",
+                    date: new Date().toISOString().split('T')[0],
+                    status: "Sent"
+                });
+                safeSet(STORAGE_KEYS.NOTIFICATIONS, notifs);
+                showToast('Notification Sent Successfully!');
+                document.getElementById('notif-form').reset();
+                renderNotifications();
+            });
+        });
+        
+        function renderNotifications() {
+            const tbody = document.getElementById('notif-body');
+            let notifs = safeGet(STORAGE_KEYS.NOTIFICATIONS);
+            
+            if(notifs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No notifications sent yet.</td></tr>';
+                return;
+            }
+            
+            // Reverse to show newest first
+            tbody.innerHTML = [...notifs].reverse().map(n => `
+                <tr>
+                    <td style="font-weight:600; color:var(--dark);">${n.title}</td>
+                    <td style="max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${n.message}</td>
+                    <td><span class="badge" style="background:var(--border); color:var(--text-main);">${n.type}</span></td>
+                    <td style="font-size:0.875rem;">${formatDate(n.date)}</td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

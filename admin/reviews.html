@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reviews - Eventify Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div id="admin-layout" class="admin-layout"></div>
+
+    <script src="js/admin-data.js"></script>
+    <script src="js/admin-auth.js"></script>
+    <script src="js/admin-layout.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeAdminLayout();
+            const content = document.getElementById('admin-content');
+            if(!content) return;
+            
+            content.innerHTML = `
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Event</th>
+                                <th>Rating</th>
+                                <th>Review</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reviews-body"></tbody>
+                    </table>
+                </div>
+            `;
+            renderReviews();
+        });
+        
+        function renderReviews() {
+            const tbody = document.getElementById('reviews-body');
+            let reviews = safeGet(STORAGE_KEYS.REVIEWS);
+            const users = safeGet(STORAGE_KEYS.USERS);
+            const events = safeGet(STORAGE_KEYS.EVENTS);
+            
+            if(reviews.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No reviews found.</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = reviews.map(r => {
+                const u = users.find(u => u.id === r.userId) || { name: 'Unknown' };
+                const e = events.find(e => e.id === r.eventId) || { name: 'Unknown' };
+                
+                let stars = '';
+                for(let i=0; i<5; i++) {
+                    stars += i < r.rating ? '<i class="ri-star-fill" style="color:#F59E0B;"></i>' : '<i class="ri-star-line" style="color:var(--border);"></i>';
+                }
+                
+                return `
+                    <tr>
+                        <td style="font-weight:600;">${u.name}</td>
+                        <td style="font-size:0.875rem;">${e.name}</td>
+                        <td>${stars}</td>
+                        <td style="max-width:300px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">"${r.review}"</td>
+                        <td><span class="badge ${r.status === 'Published' ? 'active' : 'blocked'}">${r.status}</span></td>
+                        <td>
+                            <button class="btn btn-outline" style="padding:0.25rem 0.5rem; font-size:0.75rem;" onclick="toggleStatus(${r.id}, '${r.status}')">
+                                ${r.status === 'Published' ? '<i class="ri-eye-off-line"></i> Hide' : '<i class="ri-eye-line"></i> Publish'}
+                            </button>
+                            <button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.75rem;" onclick="deleteReview(${r.id})">
+                                <i class="ri-delete-bin-line"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        window.toggleStatus = function(id, status) {
+            let reviews = safeGet(STORAGE_KEYS.REVIEWS);
+            const idx = reviews.findIndex(r => r.id === id);
+            if(idx !== -1) {
+                reviews[idx].status = status === 'Published' ? 'Hidden' : 'Published';
+                safeSet(STORAGE_KEYS.REVIEWS, reviews);
+                renderReviews();
+            }
+        }
+        
+        window.deleteReview = function(id) {
+            if(confirm("Delete this review permanently?")) {
+                let reviews = safeGet(STORAGE_KEYS.REVIEWS);
+                reviews = reviews.filter(r => r.id !== id);
+                safeSet(STORAGE_KEYS.REVIEWS, reviews);
+                renderReviews();
+            }
+        }
+    </script>
+</body>
+</html>

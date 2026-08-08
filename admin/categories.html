@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - Eventify Admin</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;
+            z-index: 1000; opacity: 0; visibility: hidden; transition: var(--transition);
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-card { background: var(--bg-card); width: 100%; max-width: 500px; border-radius: var(--radius-lg); overflow: hidden; transform: scale(0.95); transition: var(--transition); }
+        .modal-overlay.active .modal-card { transform: scale(1); }
+        .modal-header { padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-weight: 600; font-size: 1.25rem; }
+        .modal-close { cursor: pointer; font-size: 1.5rem; color: var(--text-muted); }
+        .modal-body { padding: 1.5rem; }
+        .modal-footer { padding: 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 1rem; }
+    </style>
+</head>
+<body>
+    <div id="admin-layout" class="admin-layout"></div>
+    
+    <!-- Add Category Modal -->
+    <div class="modal-overlay" id="cat-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">Add Category</h3>
+                <i class="ri-close-line modal-close" onclick="closeModal()"></i>
+            </div>
+            <form id="cat-form">
+                <div class="modal-body">
+                    <input type="hidden" id="cat-id">
+                    <div class="form-group">
+                        <label class="form-label">Category Name *</label>
+                        <input type="text" id="cat-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Icon Class (RemixIcon) *</label>
+                        <input type="text" id="cat-icon" class="form-control" placeholder="ri-music-2-line" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="save-btn">Save Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/admin-data.js"></script>
+    <script src="js/admin-auth.js"></script>
+    <script src="js/admin-layout.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeAdminLayout();
+            
+            const content = document.getElementById('admin-content');
+            if(!content) return;
+            
+            content.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.5rem;">
+                    <div class="header-search" style="background-color: var(--bg-card); border: 1px solid var(--border);">
+                        <i class="ri-search-line"></i>
+                        <input type="text" id="search-cats" placeholder="Search categories...">
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal()">
+                        <i class="ri-add-line"></i> Add Category
+                    </button>
+                </div>
+                
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Icon</th>
+                                <th>Category Name</th>
+                                <th>Events Count</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cat-table-body"></tbody>
+                    </table>
+                </div>
+            `;
+            
+            renderTable();
+            document.getElementById('search-cats').addEventListener('input', renderTable);
+            document.getElementById('cat-form').addEventListener('submit', handleSubmit);
+        });
+        
+        function renderTable() {
+            const tbody = document.getElementById('cat-table-body');
+            let cats = safeGet(STORAGE_KEYS.CATEGORIES);
+            const search = document.getElementById('search-cats').value.toLowerCase();
+            
+            cats = cats.filter(c => c.name.toLowerCase().includes(search));
+            
+            if(cats.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No categories found.</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = cats.map(c => `
+                <tr>
+                    <td><div style="width:40px;height:40px;background:var(--primary-bg, rgba(108,92,231,0.1));color:var(--primary);display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);"><i class="${c.icon}" style="font-size:1.25rem;"></i></div></td>
+                    <td style="font-weight:600; color:var(--dark);">${c.name}</td>
+                    <td>${c.eventCount}</td>
+                    <td><span class="badge active">${c.status || 'Active'}</span></td>
+                    <td>
+                        <button class="btn btn-outline" style="padding:0.25rem 0.5rem;" onclick="openModal(${c.id})"><i class="ri-pencil-line"></i></button>
+                        <button class="btn btn-danger" style="padding:0.25rem 0.5rem;" onclick="deleteCat(${c.id})"><i class="ri-delete-bin-line"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        window.openModal = function(id = null) {
+            const modal = document.getElementById('cat-modal');
+            const form = document.getElementById('cat-form');
+            form.reset();
+            document.getElementById('cat-id').value = '';
+            document.getElementById('modal-title').textContent = 'Add Category';
+            
+            if(id) {
+                const cats = safeGet(STORAGE_KEYS.CATEGORIES);
+                const cat = cats.find(c => c.id === id);
+                if(cat) {
+                    document.getElementById('cat-id').value = cat.id;
+                    document.getElementById('cat-name').value = cat.name;
+                    document.getElementById('cat-icon').value = cat.icon;
+                    document.getElementById('modal-title').textContent = 'Edit Category';
+                }
+            }
+            modal.classList.add('active');
+        }
+        
+        window.closeModal = function() {
+            document.getElementById('cat-modal').classList.remove('active');
+        }
+        
+        function handleSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('cat-id').value;
+            const name = document.getElementById('cat-name').value;
+            const icon = document.getElementById('cat-icon').value;
+            
+            let cats = safeGet(STORAGE_KEYS.CATEGORIES);
+            
+            // Check duplicate
+            const isDup = cats.find(c => c.name.toLowerCase() === name.toLowerCase() && c.id != id);
+            if(isDup) {
+                showToast('Category name already exists!', 'error');
+                return;
+            }
+            
+            if(id) {
+                const index = cats.findIndex(c => c.id == id);
+                cats[index].name = name;
+                cats[index].icon = icon;
+                showToast('Category updated');
+            } else {
+                cats.push({ id: generateId(), name, icon, eventCount: 0, status: 'Active' });
+                showToast('Category created');
+            }
+            
+            safeSet(STORAGE_KEYS.CATEGORIES, cats);
+            closeModal();
+            renderTable();
+        }
+        
+        window.deleteCat = function(id) {
+            let cats = safeGet(STORAGE_KEYS.CATEGORIES);
+            const cat = cats.find(c => c.id === id);
+            
+            if(cat.eventCount > 0) {
+                alert('Cannot delete category. There are events associated with it.');
+                return;
+            }
+            
+            if(confirm('Delete this category?')) {
+                cats = cats.filter(c => c.id !== id);
+                safeSet(STORAGE_KEYS.CATEGORIES, cats);
+                showToast('Category deleted', 'success');
+                renderTable();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -17,7 +17,7 @@ document.getElementById('navbar-placeholder').outerHTML = `
         <div class="nav-actions">
             <a href="#login" class="nav-link btn-login">Login</a>
             <a href="#register" class="btn btn-primary btn-register">Register</a>
-            <a href="admin-login.html" class="nav-link btn-admin">Admin Login</a>
+            <a href="admin/admin-login.html" class="nav-link btn-admin">Admin Login</a>
         </div>
 
         <button class="mobile-menu-toggle" aria-label="Toggle Menu">
@@ -36,7 +36,7 @@ document.getElementById('navbar-placeholder').outerHTML = `
             <li class="mobile-divider"></li>
             <li><a href="#login" class="mobile-link">Login</a></li>
             <li><a href="#register" class="mobile-link">Register</a></li>
-            <li><a href="admin-login.html" class="mobile-link">Admin Login</a></li>
+            <li><a href="admin/admin-login.html" class="mobile-link">Admin Login</a></li>
         </ul>
     </div>
 </nav>

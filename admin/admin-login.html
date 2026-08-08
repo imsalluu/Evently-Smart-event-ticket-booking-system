@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Eventify</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/admin.css">
+    
+    <style>
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background-color: var(--bg-main);
+        }
+        
+        .login-card {
+            background-color: var(--bg-card);
+            width: 100%;
+            max-width: 420px;
+            padding: 3rem 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .login-logo {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: inline-block;
+        }
+        
+        .login-subtitle {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+        
+        .demo-hint {
+            margin-top: 2rem;
+            padding: 1rem;
+            background-color: var(--info-bg);
+            border-radius: var(--radius-sm);
+            font-size: 0.8125rem;
+            color: var(--text-main);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        .demo-hint span {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .checkbox-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="login-page">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">Eventify Admin</div>
+                <p class="login-subtitle">Sign in to manage your event platform</p>
+            </div>
+            
+            <form id="admin-login-form">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input type="email" id="email" class="form-control" placeholder="admin@eventify.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+                </div>
+                
+                <div class="form-group d-flex justify-content-between align-items-center mb-4">
+                    <label class="checkbox-wrap">
+                        <input type="checkbox"> Remember me
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem;">Sign In</button>
+            </form>
+            
+            <div class="demo-hint">
+                <p><strong>Demo Credentials:</strong></p>
+                <p>Email: <span>admin@eventify.com</span></p>
+                <p>Password: <span>admin123</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/admin-data.js"></script>
+    <script src="js/admin-auth.js"></script>
+    <script>
+        document.getElementById('admin-login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (!loginAdmin(email, password)) {
+                showToast('Invalid credentials. Please use the demo login.', 'error');
+            }
+        });
+    </script>
+</body>
+</html>
